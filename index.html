@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CSSでforループをする</title>
+  <style>
+    hr {
+      all: initial;
+    }
+    hr {
+      counter-reset: x y;
+    }
+    hr::after {
+      display: block;
+      white-space: pre;
+      letter-spacing: calc(1px - 1ch);
+      line-height: 1px;
+      content: counter(y, h) counter(x, w) '0';
+      color: transparent;
+      pointer-events: none;
+    }
+    div {
+      width: 121px;
+      aspect-ratio: 1;
+      overflow: hidden;
+    }
+    hr {
+      display: block;
+      width: fit-content;
+      animation: linear reverse;
+      animation-name: x, y;
+      animation-timeline: view(x), view(y);
+      animation-range: contain cover;
+      --i: --decode();
+      --m: 500;
+      --n: 1200;
+      counter-set: --for(var(--i), var(--m), var(--n));
+    }
+    hr::before {
+      position: absolute;
+      white-space: pre;
+      font-family: Menlo, Monaco, Consolas, "Courier New", monospace;
+      counter-reset: i var(--i) m var(--m) n var(--n);
+      content: "/*\A   @counter-styleの上限は120なので\A   0~120の121段階を縦横で行うことで\A   最大で0~121²(=14641)までのループが可能\A   （counterを使っているので、\A   擬似要素::column::scroll-markerの\A   後続兄弟要素から影響を与えれる）\A*/\A for (let i = " counter(m) "; i < " counter(n) "; i++) {\A    --i: " counter(i) ";\A}";
+    }
+    @counter-style w {
+      system: symbolic;
+      symbols: '0';
+      fallback: --none;
+    }
+    @counter-style h {
+      system: symbolic;
+      symbols: '\A';
+      fallback: --none;
+    }
+    @counter-style --none {
+      system: cyclic;
+      symbols: '';
+    }
+    @function --decode(--w <integer>: var(--_w), --h <integer>: var(--_h)) returns <integer> {
+      result: calc(121 * var(--h) + var(--w));
+    }
+    @function --encode(--i) {
+      result: y round(down, (var(--i)) / 121) x mod(var(--i), 121);
+    }
+    @function --for(--i <integer>, --m <integer>, --n <integer>) {
+      --j: if(
+        style(var(--m) < calc(var(--i) + 1) < var(--n)): var(--i) + 1;
+        else: var(--m);
+      );
+      result: --encode(var(--j));
+    }
+    @keyframes x {
+      to {
+        --_w: 120;
+      }
+    }
+    @keyframes y {
+      to {
+        --_h: 120;
+      }
+    }
+    @property --_w {
+      syntax: "<integer>";
+      inherits: false;
+      initial-value: -1;
+    }
+    @property --_h {
+      syntax: "<integer>";
+      inherits: false;
+      initial-value: -1;
+    }
+  </style>
+</head>
+<body>
+  <div><hr></div>
+</body>
+</html>
